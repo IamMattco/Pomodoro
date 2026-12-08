@@ -1,22 +1,28 @@
 import Foundation
 
 extension Calendar {
-    static let pl: Calendar = {
+    static let app: Calendar = {
         var c = Calendar(identifier: .gregorian)
-        c.locale = Locale(identifier: "pl_PL")
-        c.firstWeekday = 2 // tydzień od poniedziałku
+        c.locale = L10n.locale
+        c.firstWeekday = 2 // week starts on Monday (Mon–Fri chart regardless of region)
         c.minimumDaysInFirstWeek = 4
         return c
     }()
+
+    /// "pon." → "Pon", "Jan" → "Jan"
+    static func label(_ symbol: String) -> String {
+        let s = symbol.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return s.prefix(1).uppercased(with: L10n.locale) + s.dropFirst()
+    }
 }
 
 struct BarItem: Identifiable {
-    let id: String      // etykieta na osi X
-    let value: Double   // minuty albo godziny
-    let highlight: Bool // bieżący dzień / miesiąc
+    let id: String      // X axis label
+    let value: Double   // minutes or hours
+    let highlight: Bool // current day / month
 }
 
-/// Przechowuje sekundy skupienia per dzień ("yyyy-MM-dd") w UserDefaults.
+/// Stores focus seconds per day ("yyyy-MM-dd") in UserDefaults.
 final class StatsStore: ObservableObject {
     static let shared = StatsStore()
 
@@ -33,7 +39,7 @@ final class StatsStore: ObservableObject {
         return f
     }()
 
-    /// Liczba ukończonych sesji skupienia per dzień
+    /// Number of completed focus sessions per day
     @Published private(set) var sessions: [String: Int] = [:]
     private let sessionsKey = "sessionsByDay"
 
@@ -60,24 +66,25 @@ final class StatsStore: ObservableObject {
         unsaved = 0
     }
 
-    // MARK: - Sumy
+    // MARK: - Totals
 
     func total(on date: Date) -> Double { seconds[Self.fmt.string(from: date)] ?? 0 }
 
     var today: Double { total(on: Date()) }
 
     var thisYear: Double {
-        let y = Calendar.pl.component(.year, from: Date())
+        let y = Calendar.app.component(.year, from: Date())
         return seconds.filter { $0.key.hasPrefix("\(y)-") }.values.reduce(0, +)
     }
 
-    // MARK: - Dane do wykresów
+    // MARK: - Chart data
 
-    /// Poniedziałek–piątek bieżącego tygodnia, w minutach
+    /// Monday to Friday of the current week, in minutes
     func weekBars(now: Date = Date()) -> [BarItem] {
-        let cal = Calendar.pl
+        let cal = Calendar.app
         let start = cal.dateInterval(of: .weekOfYear, for: now)!.start
-        let names = ["Pn", "Wt", "Śr", "Cz", "Pt"]
+        // shortStandaloneWeekdaySymbols starts on Sunday, so Mon–Fri is 1...5
+        let names = cal.shortStandaloneWeekdaySymbols[1...5].map(Calendar.label)
         return (0..<5).map { i in
             let d = cal.date(byAdding: .day, value: i, to: start)!
             return BarItem(id: names[i], value: total(on: d) / 60,
@@ -85,9 +92,9 @@ final class StatsStore: ObservableObject {
         }
     }
 
-    /// Każdy dzień bieżącego miesiąca, w minutach
+    /// Every day of the current month, in minutes
     func monthBars(now: Date = Date()) -> [BarItem] {
-        let cal = Calendar.pl
+        let cal = Calendar.app
         let start = cal.dateInterval(of: .month, for: now)!.start
         let days = cal.range(of: .day, in: .month, for: now)!
         return days.map { day in
@@ -97,9 +104,9 @@ final class StatsStore: ObservableObject {
         }
     }
 
-    /// 12 miesięcy bieżącego roku, w godzinach
+    /// The 12 months of the current year, in hours
     func yearBars(now: Date = Date()) -> [BarItem] {
-        let cal = Calendar.pl
+        let cal = Calendar.app
         let year = cal.component(.year, from: now)
         let currentMonth = cal.component(.month, from: now)
         var sums = Array(repeating: 0.0, count: 12)
@@ -108,8 +115,7 @@ final class StatsStore: ObservableObject {
                 sums[m - 1] += v
             }
         }
-        let names = ["Sty", "Lut", "Mar", "Kwi", "Maj", "Cze",
-                     "Lip", "Sie", "Wrz", "Paź", "Lis", "Gru"]
+        let names = cal.shortStandaloneMonthSymbols.map(Calendar.label)
         return (0..<12).map { i in
             BarItem(id: names[i], value: sums[i] / 3600, highlight: i + 1 == currentMonth)
         }

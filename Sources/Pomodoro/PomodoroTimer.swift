@@ -6,18 +6,17 @@ enum Phase {
     case focus, rest
 
     var duration: TimeInterval { self == .focus ? 25 * 60 : 5 * 60 }
-    var title: String { self == .focus ? "Skupienie" : "Przerwa" }
+    var title: String { self == .focus ? L10n.focus : L10n.rest }
     var emoji: String { self == .focus ? "🍅" : "☕️" }
     var colors: [Color] {
         self == .focus
-            ? [Color(red: 1.0, green: 0.55, blue: 0.25),   // pomarańcz
-               Color(red: 1.0, green: 0.25, blue: 0.45),   // malina
-               Color(red: 0.80, green: 0.25, blue: 0.95)]  // fiolet
-            : [Color(red: 0.35, green: 0.95, blue: 0.75),  // mięta
-               Color(red: 0.10, green: 0.75, blue: 0.80),  // morski
-               Color(red: 0.30, green: 0.55, blue: 1.0)]   // błękit
+            ? [Color(red: 1.0, green: 0.55, blue: 0.25),   // orange
+               Color(red: 1.0, green: 0.25, blue: 0.45),   // raspberry
+               Color(red: 0.80, green: 0.25, blue: 0.95)]  // violet
+            : [Color(red: 0.35, green: 0.95, blue: 0.75),  // mint
+               Color(red: 0.10, green: 0.75, blue: 0.80),  // teal
+               Color(red: 0.30, green: 0.55, blue: 1.0)]   // sky blue
     }
-    var mainColor: Color { self == .focus ? .red : .green }
 }
 
 final class PomodoroTimer: ObservableObject {
@@ -34,9 +33,9 @@ final class PomodoroTimer: ObservableObject {
 
     private init() {
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
-        RunLoop.main.add(t, forMode: .common) // tyka także przy otwartym menu
+        RunLoop.main.add(t, forMode: .common) // keeps ticking while the menu is open
         ticker = t
-        start() // startuje od razu po włączeniu aplikacji
+        start() // starts right away when the app launches
     }
 
     var progress: Double { 1 - remaining / phase.duration }
@@ -46,7 +45,7 @@ final class PomodoroTimer: ObservableObject {
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
-    // MARK: - Sterowanie
+    // MARK: - Controls
 
     func start() {
         guard !isRunning else { return }
@@ -76,15 +75,15 @@ final class PomodoroTimer: ObservableObject {
         stats.save()
     }
 
-    // MARK: - Logika
+    // MARK: - Logic
 
     private func tick() {
         guard isRunning, let end = endDate else { return }
         let now = Date()
 
         if phase == .focus {
-            // Liczymy czas skupienia sekunda po sekundzie (max 2 s na tick,
-            // żeby uśpienie Maca nie zostało policzone jako skupienie)
+            // Count focus time tick by tick (at most 2 s per tick,
+            // so time the Mac spends asleep is not counted as focus)
             let delta = min(now, end).timeIntervalSince(lastTick)
             if delta > 0 { stats.add(min(delta, 2)) }
         }

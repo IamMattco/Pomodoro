@@ -13,7 +13,7 @@ struct PomodoroApp: App {
                 .environmentObject(timer)
                 .environmentObject(stats)
         } label: {
-            // Tekst widoczny w górnym pasku, np. "🍅 24:13"
+            // Text shown in the menu bar, e.g. "🍅 24:13"
             Text("\(timer.isRunning ? timer.phase.emoji : "⏸") \(timer.timeString)")
                 .monospacedDigit()
         }
@@ -23,7 +23,7 @@ struct PomodoroApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Brak ikony w Docku – aplikacja żyje tylko w pasku menu
+        // No Dock icon: the app lives only in the menu bar
         NSApp.setActivationPolicy(.accessory)
     }
 

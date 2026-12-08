@@ -1,28 +1,44 @@
-# Pomodoro – aplikacja w pasku menu macOS
+# Pomodoro
 
-- Po uruchomieniu w górnym pasku pojawia się licznik, np. `🍅 24:13`
-- 25 min skupienia → 5 min przerwy (`☕️`) → skupienie… cyklicznie, z dźwiękiem przy zmianie
-- Kliknięcie w licznik otwiera panel: pierścień postępu, Start/Pauza, Pomiń, Reset
-- Statystyki: skupienie **dziś** i **w tym roku**
-- Wykres słupkowy: domyślnie **Pn–Pt** bieżącego tygodnia, do wyboru **Miesiąc** i **Rok**
-- Dane zapisywane lokalnie (UserDefaults)
+A small Pomodoro timer that lives in the macOS menu bar. SwiftUI, no dependencies.
 
-## Wymagania
-macOS 13 (Ventura) lub nowszy, Xcode albo Command Line Tools (`xcode-select --install`).
+- The menu bar shows a countdown, e.g. `🍅 24:13`
+- 25 min focus → 5 min break (`☕️`) → focus…, with a sound at each switch
+- Click the timer to open a panel: progress ring, Start/Pause, Skip, Reset
+- Stats: focus time **today**, sessions today and hours **this year**
+- Bar chart: **Mon–Fri** of the current week, or **Month** / **Year**
+- English and Polish, following the system language
+- Data stays on your Mac (UserDefaults), no network access
 
-## Budowanie
+## Requirements
+
+macOS 13 (Ventura) or later, with Xcode or the Command Line Tools (`xcode-select --install`).
+
+## Build
 
 ```bash
+git clone https://github.com/IamMattco/Pomodoro.git
 cd Pomodoro
-chmod +x build-app.sh
 ./build-app.sh
 mv Pomodoro.app /Applications/
 open /Applications/Pomodoro.app
 ```
 
-Szybki test bez budowania .app: `swift run`
+Quick run without building the .app: `swift run`
 
-Uruchamianie przy starcie systemu: Ustawienia systemowe → Ogólne → Rzeczy otwierane podczas logowania → `+` → Pomodoro.
+To start it at login: System Settings → General → Login Items → `+` → Pomodoro.
 
-## Zmiana czasów
-`Sources/Pomodoro/PomodoroTimer.swift` → `var duration` (25 * 60 i 5 * 60).
+## Customizing
+
+- Durations: `Sources/Pomodoro/PomodoroTimer.swift` → `Phase.duration`
+- Texts and languages: `Sources/Pomodoro/L10n.swift`
+
+To try the other language without changing system settings:
+
+```bash
+swift run Pomodoro -AppleLanguages '(en)'
+```
+
+## License
+
+[MIT](LICENSE)

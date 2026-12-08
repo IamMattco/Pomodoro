@@ -1,11 +1,17 @@
 import SwiftUI
 import Charts
 
-enum ChartRange: String, CaseIterable, Identifiable {
-    case week = "Pn–Pt"
-    case month = "Miesiąc"
-    case year = "Rok"
+enum ChartRange: CaseIterable, Identifiable {
+    case week, month, year
     var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .week: return L10n.workWeek
+        case .month: return L10n.month
+        case .year: return L10n.year
+        }
+    }
 }
 
 struct StatsChart: View {
@@ -45,7 +51,7 @@ struct StatsChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Twoje skupienie")
+                Text(L10n.yourFocus)
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                 Spacer()
@@ -57,7 +63,7 @@ struct StatsChart: View {
             }
 
             Chart(items) { item in
-                BarMark(x: .value("Okres", item.id),
+                BarMark(x: .value(L10n.period, item.id),
                         y: .value(unit, item.value),
                         width: .ratio(range == .month ? 0.7 : 0.55))
                     .foregroundStyle(item.highlight ? current : normal)

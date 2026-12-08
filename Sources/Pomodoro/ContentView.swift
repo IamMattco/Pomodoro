@@ -29,7 +29,7 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.6), value: timer.phase)
     }
 
-    // MARK: - Sekcje
+    // MARK: - Sections
 
     private var header: some View {
         HStack {
@@ -52,7 +52,7 @@ struct ContentView: View {
             HStack(spacing: 6) {
                 Circle().fill(timer.phase.colors[0]).frame(width: 7, height: 7)
                     .shadow(color: timer.phase.colors[0], radius: 4)
-                Text(timer.phase.title.uppercased())
+                Text(timer.phase.title.uppercased(with: L10n.locale))
                     .font(.system(size: 11, weight: .heavy, design: .rounded))
                     .tracking(1.2)
             }
@@ -86,18 +86,19 @@ struct ContentView: View {
 
     private var statTiles: some View {
         HStack(spacing: 10) {
-            StatTile(icon: "flame.fill", title: "Dziś",
+            StatTile(icon: "flame.fill", title: L10n.today,
                      value: formatDuration(stats.today), colors: [.orange, .pink])
-            StatTile(icon: "checkmark.seal.fill", title: "Sesje dziś",
+            StatTile(icon: "checkmark.seal.fill", title: L10n.sessionsToday,
                      value: "\(stats.sessionsToday)", colors: [.mint, .teal])
-            StatTile(icon: "calendar", title: "W tym roku",
+            StatTile(icon: "calendar", title: L10n.thisYear,
                      value: "\(Int(stats.thisYear / 3600)) h", colors: [.blue, .purple])
         }
     }
 
     private var footer: some View {
         HStack {
-            Label("25 / 5 min", systemImage: "clock")
+            Label("\(Int(Phase.focus.duration / 60)) / \(Int(Phase.rest.duration / 60)) min",
+                  systemImage: "clock")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundStyle(Color.white.opacity(0.45))
             Spacer()
@@ -105,7 +106,7 @@ struct ContentView: View {
                 StatsStore.shared.save()
                 NSApp.terminate(nil)
             } label: {
-                Label("Zakończ", systemImage: "power")
+                Label(L10n.quit, systemImage: "power")
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
             }
             .buttonStyle(.plain)
@@ -114,7 +115,7 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Pierścień
+// MARK: - Ring
 
 struct ProgressRing: View {
     @EnvironmentObject var timer: PomodoroTimer
@@ -123,7 +124,7 @@ struct ProgressRing: View {
     var body: some View {
         let colors = timer.phase.colors
         ZStack {
-            // podziałka jak na tarczy zegara
+            // tick marks like a clock face
             ForEach(0..<60, id: \.self) { i in
                 Capsule()
                     .fill(Color.white.opacity(i % 5 == 0 ? 0.35 : 0.12))
@@ -142,7 +143,7 @@ struct ProgressRing: View {
                 .shadow(color: colors[1].opacity(0.75), radius: 14)
                 .animation(.linear(duration: 1), value: timer.progress)
 
-            // świecący punkt na końcu postępu
+            // glowing dot at the end of the progress arc
             Circle()
                 .fill(Color.white)
                 .frame(width: 10, height: 10)
@@ -157,7 +158,7 @@ struct ProgressRing: View {
                     .font(.system(size: 46, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
-                Text(timer.isRunning ? "POZOSTAŁO" : "WSTRZYMANO")
+                Text((timer.isRunning ? L10n.remaining : L10n.paused).uppercased(with: L10n.locale))
                     .font(.system(size: 10, weight: .bold, design: .rounded))
                     .tracking(1.8)
                     .foregroundStyle(Color.white.opacity(0.5))
@@ -168,13 +169,13 @@ struct ProgressRing: View {
     }
 }
 
-// MARK: - Tło
+// MARK: - Background
 
 struct AnimatedBackground: View {
     let phase: Phase
 
     var body: some View {
-        // Ruch plam liczony z zegara – nie dotyka układu reszty widoku
+        // Blob motion is driven by the clock, so it never touches the layout of the rest of the view
         TimelineView(.animation(minimumInterval: 1.0 / 24)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             let a = (sin(t / 4) + 1) / 2   // 0…1
@@ -198,7 +199,7 @@ struct AnimatedBackground: View {
     }
 }
 
-// MARK: - Komponenty
+// MARK: - Components
 
 struct CircleIconButton: View {
     let icon: String
@@ -265,7 +266,7 @@ struct RangePicker: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(ChartRange.allCases) { r in
-                Text(r.rawValue)
+                Text(r.title)
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(selection == r ? Color.white : Color.white.opacity(0.55))
                     .frame(maxWidth: .infinity)
@@ -289,7 +290,7 @@ struct RangePicker: View {
 }
 
 extension View {
-    /// Półprzezroczysta "szklana" karta
+    /// Translucent "glass" card
     func glassCard(radius: CGFloat = 18) -> some View {
         background(
             RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -304,7 +305,7 @@ extension View {
     }
 }
 
-// MARK: - Stan widoków (bez @State, działa także z samymi Command Line Tools)
+// MARK: - View state (no @State, so it also builds with just the Command Line Tools)
 
 final class UIState: ObservableObject {
     @Published var range: ChartRange = .week

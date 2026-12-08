@@ -1,5 +1,5 @@
 #!/bin/bash
-# Buduje Pomodoro.app z paczki Swift
+# Builds Pomodoro.app from the Swift package
 set -e
 cd "$(dirname "$0")"
 
@@ -30,6 +30,6 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 EOF
 
 codesign --force --deep -s - "$APP"
-touch "$APP"  # odświeża ikonę w Finderze
-echo "Gotowe: $(pwd)/$APP"
-echo "Przenieś do /Applications:  mv $APP /Applications/"
+touch "$APP"  # refreshes the icon in Finder
+echo "Done: $(pwd)/$APP"
+echo "Move it to /Applications:  mv $APP /Applications/"
