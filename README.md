@@ -1,3 +1,5 @@
+![Pomodoro](https://iammattmroz.pl/uploads/projects/img_6b17f079c55dd2.34057476_5afbba1b861786e5.png)
+
 # Pomodoro
 
 A small Pomodoro timer that lives in the macOS menu bar. SwiftUI, no dependencies.
