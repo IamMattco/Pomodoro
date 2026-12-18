@@ -3,11 +3,32 @@ import AppKit
 import SwiftUI
 
 enum Phase {
-    case focus, rest
+    case focus, rest, longRest
 
-    var duration: TimeInterval { self == .focus ? 25 * 60 : 5 * 60 }
-    var title: String { self == .focus ? L10n.focus : L10n.rest }
-    var emoji: String { self == .focus ? "🍅" : "☕️" }
+    /// Set in the gear menu (AppSettings)
+    var minutes: Int {
+        let s = AppSettings.shared
+        switch self {
+        case .focus: return s.focusMinutes
+        case .rest: return s.shortBreakMinutes
+        case .longRest: return s.longBreakMinutes
+        }
+    }
+    var duration: TimeInterval { TimeInterval(minutes * 60) }
+    var title: String {
+        switch self {
+        case .focus: return L10n.focus
+        case .rest: return L10n.rest
+        case .longRest: return L10n.longRest
+        }
+    }
+    var emoji: String {
+        switch self {
+        case .focus: return "🍅"
+        case .rest: return "☕️"
+        case .longRest: return "🌴"
+        }
+    }
     var colors: [Color] {
         self == .focus
             ? [Color(red: 1.0, green: 0.55, blue: 0.25),   // orange
@@ -25,6 +46,10 @@ final class PomodoroTimer: ObservableObject {
     @Published private(set) var phase: Phase = .focus
     @Published private(set) var remaining: TimeInterval = Phase.focus.duration
     @Published private(set) var isRunning = false
+    /// Length of the current phase, fixed when it starts (settings changed mid-phase apply to the next one)
+    @Published private(set) var phaseLength: TimeInterval = Phase.focus.duration
+    /// Focus sessions finished since the last long break
+    private var sessionsInCycle = 0
 
     private var endDate: Date?
     private var lastTick = Date()
@@ -38,7 +63,20 @@ final class PomodoroTimer: ObservableObject {
         start() // starts right away when the app launches
     }
 
-    var progress: Double { 1 - remaining / phase.duration }
+    var progress: Double { 1 - remaining / phaseLength }
+
+    /// Next break: long after every N finished sessions (when enabled), short otherwise
+    private var nextBreak: Phase {
+        let every = AppSettings.shared.longBreakEvery
+        return every > 0 && sessionsInCycle > 0 && sessionsInCycle % every == 0 ? .longRest : .rest
+    }
+
+    /// New durations from the gear menu: a phase that has not started yet takes them at once
+    func durationsChanged() {
+        guard !isRunning, remaining == phaseLength else { return }
+        phaseLength = phase.duration
+        remaining = phaseLength
+    }
 
     var timeString: String {
         let total = Int(remaining.rounded(.up))
@@ -65,13 +103,15 @@ final class PomodoroTimer: ObservableObject {
 
     func toggle() { isRunning ? pause() : start() }
 
-    func skip() { switchPhase(to: phase == .focus ? .rest : .focus, playSound: false) }
+    func skip() { switchPhase(to: phase == .focus ? nextBreak : .focus, playSound: false) }
 
     func reset() {
         isRunning = false
         endDate = nil
         phase = .focus
-        remaining = Phase.focus.duration
+        sessionsInCycle = 0
+        phaseLength = Phase.focus.duration
+        remaining = phaseLength
         stats.save()
     }
 
@@ -90,8 +130,12 @@ final class PomodoroTimer: ObservableObject {
         lastTick = now
 
         if now >= end {
-            if phase == .focus { stats.addSession() }
-            switchPhase(to: phase == .focus ? .rest : .focus, playSound: true)
+            if phase == .focus {
+                stats.addSession()
+                sessionsInCycle += 1
+            }
+            if phase == .longRest { sessionsInCycle = 0 }
+            switchPhase(to: phase == .focus ? nextBreak : .focus, playSound: true)
         } else {
             remaining = end.timeIntervalSince(now)
         }
@@ -99,14 +143,16 @@ final class PomodoroTimer: ObservableObject {
 
     private func switchPhase(to newPhase: Phase, playSound: Bool) {
         phase = newPhase
-        remaining = newPhase.duration
+        phaseLength = newPhase.duration
+        remaining = phaseLength
         if isRunning {
-            endDate = Date().addingTimeInterval(newPhase.duration)
+            endDate = Date().addingTimeInterval(phaseLength)
             lastTick = Date()
         }
         stats.save()
         if playSound {
             NSSound(named: newPhase == .focus ? "Hero" : "Glass")?.play()
+            Notifier.phaseStarted(newPhase)
         }
     }
 }

@@ -33,7 +33,17 @@ enum L10n {
     static var quit: String { t("Quit", "Zakończ") }
     static var yourFocus: String { t("Your focus", "Twoje skupienie") }
     static var period: String { t("Period", "Okres") }
-    static var workWeek: String { t("Mon–Fri", "Pn–Pt") }
+    static var workWeek: String { t("Week", "Tydzień") }
+    static var longRest: String { t("Long break", "Długa przerwa") }
+    static var longBreakEvery: String { t("Long break after", "Długa przerwa po") }
+    static var never: String { t("Never", "Nigdy") }
+    static func everySessions(_ n: Int) -> String { t("\(n) sessions", "\(n) sesjach") }
+    static var notifications: String { t("Notifications", "Powiadomienia") }
+    static var syncICloud: String { t("Sync via iCloud Drive", "Synchronizuj przez iCloud Drive") }
+    static var showInFinder: String { t("Show in Finder", "Pokaż w Finderze") }
+    static func focusBody(_ m: Int) -> String { t("\(m) minutes of focus. You've got this.", "\(m) minut skupienia. Dasz radę.") }
+    static func breakBody(_ m: Int) -> String { t("\(m) minutes off. Stand up, stretch.", "\(m) minut przerwy. Wstań, rozciągnij się.") }
+    static func macs(_ n: Int) -> String { t("\(n) Macs", n < 5 ? "\(n) Maki" : "\(n) Maków") }
     static var month: String { t("Month", "Miesiąc") }
     static var year: String { t("Year", "Rok") }
 }

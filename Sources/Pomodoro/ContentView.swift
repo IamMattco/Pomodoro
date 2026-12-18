@@ -4,6 +4,7 @@ import AppKit
 struct ContentView: View {
     @EnvironmentObject var timer: PomodoroTimer
     @EnvironmentObject var stats: StatsStore
+    @ObservedObject private var settings = AppSettings.shared
     @StateObject private var ui = UIState()
 
     var body: some View {
@@ -97,11 +98,18 @@ struct ContentView: View {
 
     private var footer: some View {
         HStack {
-            Label("\(Int(Phase.focus.duration / 60)) / \(Int(Phase.rest.duration / 60)) min",
+            Label("\(settings.focusMinutes) / \(settings.shortBreakMinutes) min",
                   systemImage: "clock")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundStyle(Color.white.opacity(0.45))
+            if stats.location == .iCloud {
+                Label(stats.deviceCount > 1 ? L10n.macs(stats.deviceCount) : "iCloud", systemImage: "icloud")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color.white.opacity(0.45))
+                    .help(L10n.syncICloud)
+            }
             Spacer()
+            SettingsMenu()
             Button {
                 StatsStore.shared.save()
                 NSApp.terminate(nil)
