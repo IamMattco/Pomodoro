@@ -8,6 +8,7 @@ A small Pomodoro timer that lives in the macOS menu bar. SwiftUI, no dependencie
 - 25 min focus → 5 min break (`☕️`) → focus…, and a long break (`🌴`) after every 4 sessions
 - Sound and a notification banner at each switch
 - Click the timer to open a panel: progress ring, Start/Pause, Skip, Reset
+- Window button in the panel opens a bigger window: the timer on the left, stats and a taller chart on the right. While it is open, Pomodoro shows in the Dock and in ⌘Tab
 - Gear menu: focus, break and long break length, how often the long break comes, notifications
 - Stats: focus time **today**, sessions today and hours **this year**
 - Bar chart: the current **week** (Saturday and Sunday show up when you worked on them), or **Month** / **Year**

@@ -17,6 +17,8 @@ enum ChartRange: CaseIterable, Identifiable {
 struct StatsChart: View {
     @EnvironmentObject var stats: StatsStore
     let range: ChartRange
+    /// nil: take all the height there is (the window)
+    var height: CGFloat? = 150
 
     private var items: [BarItem] {
         switch range {
@@ -94,7 +96,8 @@ struct StatsChart: View {
                         .foregroundStyle(Color.white.opacity(0.45))
                 }
             }
-            .frame(height: 150)
+            .frame(height: height)
+            .frame(maxHeight: height == nil ? .infinity : nil)
             .animation(.spring(response: 0.5, dampingFraction: 0.8), value: range)
         }
     }

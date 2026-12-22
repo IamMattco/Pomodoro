@@ -19,6 +19,14 @@ struct PomodoroApp: App {
                 .monospacedDigit()
         }
         .menuBarExtraStyle(.window)
+
+        Window("Pomodoro", id: MainWindow.id) {
+            ContentView(isWindow: true)
+                .environmentObject(timer)
+                .environmentObject(stats)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .defaultSize(width: 880, height: 600)
     }
 }
 

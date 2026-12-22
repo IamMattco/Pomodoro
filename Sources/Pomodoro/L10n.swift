@@ -30,6 +30,7 @@ enum L10n {
     static var today: String { t("Today", "Dziś") }
     static var sessionsToday: String { t("Sessions today", "Sesje dziś") }
     static var thisYear: String { t("This year", "W tym roku") }
+    static var openWindow: String { t("Open in a window", "Otwórz w oknie") }
     static var quit: String { t("Quit", "Zakończ") }
     static var yourFocus: String { t("Your focus", "Twoje skupienie") }
     static var period: String { t("Period", "Okres") }

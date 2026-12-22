@@ -6,8 +6,14 @@ struct ContentView: View {
     @EnvironmentObject var stats: StatsStore
     @ObservedObject private var settings = AppSettings.shared
     @StateObject private var ui = UIState()
+    /// false: the menu bar panel, true: the bigger window
+    var isWindow = false
 
     var body: some View {
+        if isWindow { windowLayout } else { panelLayout }
+    }
+
+    private var panelLayout: some View {
         VStack(spacing: 18) {
             header
             ProgressRing()
@@ -30,6 +36,40 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.6), value: timer.phase)
     }
 
+    /// Timer on the left, stats and a taller chart on the right
+    private var windowLayout: some View {
+        HStack(spacing: 24) {
+            VStack(spacing: 22) {
+                header
+                Spacer(minLength: 0)
+                ProgressRing(size: 250)
+                controls
+                Spacer(minLength: 0)
+            }
+            .frame(width: 340)
+
+            VStack(spacing: 16) {
+                statTiles
+                VStack(alignment: .leading, spacing: 12) {
+                    RangePicker(selection: $ui.range, colors: timer.phase.colors)
+                    StatsChart(range: ui.range, height: nil)
+                }
+                .padding(14)
+                .frame(maxHeight: .infinity)
+                .glassCard()
+                footer
+            }
+        }
+        .padding(24)
+        .frame(minWidth: 820, minHeight: 560)
+        .background(AnimatedBackground(phase: timer.phase).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .animation(.easeInOut(duration: 0.6), value: timer.phase)
+        // While the window is open the app shows in the Dock and in Cmd+Tab
+        .onAppear { MainWindow.windowDidOpen() }
+        .onDisappear { MainWindow.windowDidClose() }
+    }
+
     // MARK: - Sections
 
     private var header: some View {
@@ -50,6 +90,9 @@ struct ContentView: View {
                     .foregroundStyle(.white)
             }
             Spacer()
+            if !isWindow {
+                OpenWindowButton()
+            }
             HStack(spacing: 6) {
                 Circle().fill(timer.phase.colors[0]).frame(width: 7, height: 7)
                     .shadow(color: timer.phase.colors[0], radius: 4)
@@ -127,7 +170,7 @@ struct ContentView: View {
 
 struct ProgressRing: View {
     @EnvironmentObject var timer: PomodoroTimer
-    private let size: CGFloat = 190
+    var size: CGFloat = 190
 
     var body: some View {
         let colors = timer.phase.colors
